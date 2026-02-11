@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AgriGuard AI– History</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    display: flex;
+    background: #f6faf6;
+}
+.sidebar {
+    width: 220px;
+    background: #ecfdf3;
+    padding: 20px;
+}
+.sidebar li {
+    list-style: none;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.sidebar li.active {
+    background: #bbf7d0;
+    font-weight: bold;
+}
+.main {
+    flex: 1;
+    padding: 30px;
+}
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+}
+.card {
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h3>🌱 AgriGuard AI</h3>
+    <ul>
+        <li onclick="window.location.href='index.html'">Home</li>
+        <li class="active">History</li>
+        <li>Analytics</li>
+        <li>Account</li>
+    </ul>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+    <h1>Detection History</h1>
+    <p>Previous crop analysis results</p>
+
+    <div class="cards" id="historyCards">
+        Loading history...
+    </div>
+</div>
+
+<script>
+async function loadHistory() {
+    const res = await fetch("http://127.0.0.1:8000/history");
+    const data = await res.json();
+
+    const container = document.getElementById("historyCards");
+    container.innerHTML = "";
+
+    if (data.length === 0) {
+        container.innerHTML = "<p>No analysis done yet.</p>";
+        return;
+    }
+
+    data.forEach((item, index) => {
+        container.innerHTML += `
+            <div class="card">
+                <img src="${item.image_url}" alt="Crop Image" style="width:100%; height:150px; object-fit:cover; border-radius:8px; margin-bottom:10px;">
+                <h3>${item.disease}</h3>
+                <p><b>Crop:</b> ${item.crop}</p>
+                <p><b>Confidence:</b> ${item.confidence}%</p>
+                <small>${item.date}</small>
+                <button onclick="deleteHistory(${index})" style="margin-top:10px; background:#dc3545; color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">Delete</button>
+            </div>
+        `;
+    });
+}
+
+async function deleteHistory(index) {
+    try {
+        const response = await fetch(`http://127.0.0.1:8000/delete/${index}`, {
+            method: 'DELETE'
+        });
+        if (response.ok) {
+            loadHistory(); // Refresh the history after deletion
+        } else {
+            alert('Failed to delete history item');
+        }
+    } catch (error) {
+        console.error('Error deleting history:', error);
+        alert('Error deleting history item');
+    }
+}
+
+loadHistory();
+</script>
+
+</body>
+</html>

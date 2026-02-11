@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Crop Disease Detection</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif}
+body{background:#f4f8f4;color:#1f2937}
+.header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;background:#ffffff}
+.header .logo{display:flex;align-items:center;gap:10px;font-weight:700}
+.container{max-width:900px;margin:40px auto;padding:24px}
+.card{background:#fff;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,0.05);padding:32px}
+.card h1{text-align:center;font-size:28px;margin-bottom:8px}
+.card p.subtitle{text-align:center;color:#6b7280;margin-bottom:24px}
+.upload-box{background:linear-gradient(135deg,#6fbf9c,#d9f5c9);border-radius:14px;padding:40px;text-align:center;cursor:pointer;position:relative}
+.upload-box input{display:none}
+.upload-icon{background:#22c55e;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;color:#fff;font-size:24px}
+.upload-box h3{font-weight:600;margin-bottom:6px}
+.upload-box span{font-size:14px;color:#374151}
+.select-btn{margin-top:16px;background:#22c55e;color:#fff;border:none;border-radius:8px;padding:10px 18px;font-weight:600;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px}
+.tips ul{list-style:none;margin-top:12px}
+.tips li{margin-bottom:10px;color:#374151}
+.tips li::before{content:'✔';color:#22c55e;margin-right:8px}
+.samples img{width:100%;border-radius:10px;margin-top:10px}
+.analyze{margin-top:32px;width:100%;background:#22c55e;color:#fff;border:none;border-radius:12px;padding:16px;font-size:18px;font-weight:700;cursor:pointer}
+.footer{text-align:center;margin:40px auto;color:#6b7280;font-size:13px}
+.footer a{color:#6b7280;text-decoration:none;margin:0 6px}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">🌱 AI Crop Disease Detection</div>
+  <div>⚙️</div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <h1>Upload Crop Image</h1>
+    <p class="subtitle">Select a photo of the affected plant for instant AI diagnosis</p>
+
+    <div class="upload-box" onclick="openFile()">
+      <input type="file" id="fileInput" accept="image/png,image/jpeg">
+      <div class="upload-icon">📷</div>
+      <h3>Tap to upload or drag & drop</h3>
+      <span>Supported formats: JPG, PNG. Max file size: 10MB</span><br>
+      <button type="button" class="select-btn">Select Image</button>
+    </div>
+
+    <div class="grid">
+      <div class="tips">
+        <h3>Tips for high accuracy</h3>
+        <ul>
+          <li>Ensure good natural lighting</li>
+          <li>Focus on the affected leaf area</li>
+          <li>Avoid blurry or dark images</li>
+        </ul>
+      </div>
+      <div class="samples">
+        <h3>Don’t have a photo?</h3>
+        <img src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6" alt="Leaf sample">
+        <img src="https://images.unsplash.com/photo-1524594154908-edd99c1fbc3f" alt="Leaf disease sample">
+      </div>
+    </div>
+
+    <button class="analyze" onclick="analyze()">📊 Analyze Crop Image</button>
+  </div>
+</div>
+
+<div class="footer">
+  <p><strong>Educational Tool Disclaimer</strong></p>
+  <p>This AI model is designed for educational and informational purposes only. Results should be verified by experts.</p>
+  <div>
+    <a href="#">Privacy Policy</a> · <a href="#">Terms of Use</a> · <a href="#">Contact Support</a>
+  </div>
+</div>
+
+<script>
+function openFile(){
+  document.getElementById("fileInput").click();
+}
+
+async function analyze(){
+  const input = document.getElementById("fileInput");
+  if (!input.files.length) {
+    alert("Please select an image");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", input.files[0]);
+
+  try {
+    const response = await fetch("http://127.0.0.1:8000/predict", {
+      method: "POST",
+      body: formData
+    });
+
+    const data = await response.json();
+    localStorage.setItem("predictionResult", JSON.stringify(data));
+    window.location.href = "result.html";
+  } catch (err) {
+    alert("❌ Error connecting to server");
+  }
+}
+</script>
+
+</body>
+</html>

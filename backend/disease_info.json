@@ -1,0 +1,14 @@
+{
+  "Tomato___Early_blight": {
+    "description": "Early blight is a fungal disease affecting tomato leaves.",
+    "reason": "Caused by Alternaria solani fungus.",
+    "prevention": "Use crop rotation and remove infected leaves.",
+    "medicine": "Mancozeb or Chlorothalonil"
+  },
+  "Healthy": {
+    "description": "The plant leaf is healthy.",
+    "reason": "No disease present.",
+    "prevention": "Maintain proper irrigation.",
+    "medicine": "Not required"
+  }
+}
